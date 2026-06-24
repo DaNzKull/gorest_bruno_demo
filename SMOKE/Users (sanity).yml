@@ -1,0 +1,27 @@
+info:
+  name: Users (sanity)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: https://gorest.co.in/public/v2/users
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+    - expression: res.body.id[0]
+      operator: isNotEmpty
+    - expression: res.body[0].name
+      operator: isDefined
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

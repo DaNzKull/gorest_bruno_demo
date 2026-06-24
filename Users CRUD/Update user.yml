@@ -1,0 +1,30 @@
+info:
+  name: Update user
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{base_url}}/users/{{created_user_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "newemail@gmail.com"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.body.email
+      operator: eq
+      value: '"newemail@gmail.com"'
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

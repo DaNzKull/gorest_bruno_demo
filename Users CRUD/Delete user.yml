@@ -1,0 +1,21 @@
+info:
+  name: Delete user
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{base_url}}/users/{{created_user_id}}"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

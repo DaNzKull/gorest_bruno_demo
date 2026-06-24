@@ -1,0 +1,6 @@
+name: prod
+variables:
+  - name: base_url
+    value: https://gorest.co.in/public/v2
+  - secret: true
+    name: access_token

@@ -1,0 +1,35 @@
+info:
+  name: Create user
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/users"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "test user",
+          "email": "testemail2@gmail.com",
+          "gender": "male",
+          "status": "active"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const created_user = res.getBody();
+
+        bru.setVar("created_user", JSON.stringify(created_user));
+        bru.setVar("created_user_id", created_user.id);
+
+        console.log("Created user:", created_user);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
