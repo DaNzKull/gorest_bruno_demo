@@ -1,0 +1,46 @@
+info:
+  name: Create user
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/users"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "{{unique_name}}",
+          "email": "{{unique_email}}",
+          "gender": "female",
+          "status": "active"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now();
+        bru.setVar("unique_name", `Test user ${stamp}`);
+        bru.setVar("unique_email", `testuser${stamp}@example.com`);
+    - type: after-response
+      code: |-
+        const post_user = res.getBody();
+
+        bru.setVar("post_user", JSON.stringify(post_user));
+        bru.setVar("post_user_id", post_user.id);
+
+        console.log("Created post user:", post_user);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.id
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,24 @@
+info:
+  name: Delete nonexisting user
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{base_url}}/users/9999"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body.message
+      operator: eq
+      value: Resource not found
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

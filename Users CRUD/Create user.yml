@@ -2,6 +2,8 @@ info:
   name: Create user
   type: http
   seq: 1
+  tags:
+    - smoke
 
 http:
   method: POST

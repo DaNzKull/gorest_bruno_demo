@@ -1,0 +1,41 @@
+info:
+  name: Create TODO
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/users/{{post_user_id}}/todos"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "{{todo_title}}",
+        "status": "pending"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("todo_title",`Finish the API tests by ${Date.now()}`)
+  assertions:
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.user_id
+      operator: eq
+      value: "{{post_user_id}}"
+    - expression: res.body.title
+      operator: eq
+      value: "{{todo_title}}"
+    - expression: res.body.status
+      operator: eq
+      value: '"pending"'
+    - expression: res.body.due_on
+      operator: isNull
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

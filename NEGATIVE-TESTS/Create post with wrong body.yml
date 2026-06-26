@@ -1,0 +1,36 @@
+info:
+  name: Create post with wrong body
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/users/8521877/posts"
+  body:
+    type: json
+    data: |-
+      {
+        "body": "should not be created"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("422 for non existing user post", function() {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+        test("error message assertion", function() {
+          const errors = res.getBody();
+          const userError = errors.find( e => e.field === "title" );
+          expect(userError).to.exist;
+          expect(userError.message).to.contain("can't be blank");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

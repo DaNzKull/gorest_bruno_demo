@@ -1,0 +1,45 @@
+info:
+  name: Add comment
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/posts/{{post_id}}/comments"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Béla",
+        "email": "{{comment_email}}",
+        "body": "{{comment_body}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now();
+        bru.setVar("comment_email",`commenter${stamp}@example.com`);
+        bru.setVar("comment_body","You are wrong");
+    - type: after-response
+      code: bru.setVar("comment_id", res.getBody().id);
+  assertions:
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.post_id
+      operator: eq
+      value: "{{post_id}}"
+    - expression: res.body.email
+      operator: eq
+      value: "{{comment_email}}"
+    - expression: res.body.body
+      operator: eq
+      value: "{{comment_body}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

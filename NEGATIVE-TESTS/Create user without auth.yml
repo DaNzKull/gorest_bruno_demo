@@ -1,0 +1,32 @@
+info:
+  name: Create user without auth
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/users/"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "no auth test user",
+          "email": "testemail3@gmail.com",
+          "gender": "male",
+          "status": "active"
+      }
+
+runtime:
+  assertions:
+    - expression: res.body.message
+      operator: contains
+      value: Authentication failed
+    - expression: res.status
+      operator: eq
+      value: "401"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

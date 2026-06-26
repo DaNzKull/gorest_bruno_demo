@@ -1,0 +1,35 @@
+info:
+  name: Create user with invalid token
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/users/"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "invalid token test user",
+          "email": "testemail3@gmail.com",
+          "gender": "male",
+          "status": "active"
+      }
+  auth:
+    type: bearer
+    token: 0585c7bc7a59ee953846152961f3e114d94651ec0b8ea1ac638adf4b36035a94
+
+runtime:
+  assertions:
+    - expression: res.body.message
+      operator: contains
+      value: Token expired
+    - expression: res.status
+      operator: eq
+      value: "401"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

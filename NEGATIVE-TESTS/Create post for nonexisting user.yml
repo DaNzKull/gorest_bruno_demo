@@ -1,0 +1,37 @@
+info:
+  name: Create post for nonexisting user
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/users/999999/posts"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "userless post",
+        "body": "should not be created"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("422 for non existing user post", function() {
+          expect(res.getStatus()).to.equal(422);
+        });
+
+        test("error message assertion", function() {
+          const errors = res.getBody();
+          const userError = errors.find( e => e.field === "user" );
+          expect(userError).to.exist;
+          expect(userError.message).to.contain("must exist");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

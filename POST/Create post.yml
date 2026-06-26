@@ -1,0 +1,46 @@
+info:
+  name: Create post
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/users/{{post_user_id}}/posts"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "{{post_title}}",
+        "body": "{{post_body}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("post_title", `First test post ${Date.now()}`);
+        bru.setVar("post_body","This is the body of the test post");
+    - type: after-response
+      code: bru.setVar("post_id", res.getBody().id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.id
+      operator: isNumber
+    - expression: res.body.user_id
+      operator: eq
+      value: "{{post_user_id}}"
+    - expression: res.body.title
+      operator: eq
+      value: "{{post_title}}"
+    - expression: res.body.body
+      operator: eq
+      value: "{{post_body}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
